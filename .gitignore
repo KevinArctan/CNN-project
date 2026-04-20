@@ -1,0 +1,8 @@
+gtsrb_env/
+data/
+outputs/
+.idea/
+__pycache__/
+*.pyc
+*.pth
+*.pt
