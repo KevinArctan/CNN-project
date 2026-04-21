@@ -12,6 +12,7 @@ GTSRB_STD = (0.2672, 0.2564, 0.2629)
 
 def build_transforms(train=True):
     if train:
+        # 训练集使用适度增强，提高模型对旋转、平移和光照变化的鲁棒性
         return transforms.Compose([
             transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
             transforms.RandomRotation(15),
@@ -22,6 +23,7 @@ def build_transforms(train=True):
             transforms.Normalize(GTSRB_MEAN, GTSRB_STD),
         ])
 
+    # 验证集和测试集不做随机增强，只做统一预处理
     return transforms.Compose([
         transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
         transforms.ToTensor(),
@@ -42,12 +44,14 @@ def get_dataloaders(data_dir, batch_size=32, num_workers=0, pin_memory=False, va
             f"Test folder not found: {test_dir}. Expected data/test/<class_name>/images."
         )
 
+    # 训练集与验证集共用同一目录，但使用不同 transform
     train_dataset = datasets.ImageFolder(train_dir, transform=build_transforms(train=True))
     val_dataset = datasets.ImageFolder(train_dir, transform=build_transforms(train=False))
     test_dataset = datasets.ImageFolder(test_dir, transform=build_transforms(train=False))
 
     indices = list(range(len(train_dataset)))
     targets = train_dataset.targets
+    # 按类别分层划分 80% 训练集、20% 验证集，保证类别分布尽量一致
     train_indices, val_indices = train_test_split(
         indices,
         test_size=val_split,
@@ -59,6 +63,7 @@ def get_dataloaders(data_dir, batch_size=32, num_workers=0, pin_memory=False, va
     train_subset = Subset(train_dataset, train_indices)
     val_subset = Subset(val_dataset, val_indices)
 
+    # 构建 train / val / test 三个 DataLoader
     train_loader = DataLoader(
         train_subset,
         batch_size=batch_size,

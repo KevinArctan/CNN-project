@@ -35,6 +35,7 @@ def save_checkpoint(path, model, classes, accuracy):
 
 
 def load_checkpoint(path, device):
+    # 加载训练得到的最佳模型权重，用于测试或单张图片推理
     checkpoint = torch.load(path, map_location=device, weights_only=False)
     model = Net(num_classes=NUM_CLASSES).to(device)
 
@@ -50,6 +51,7 @@ def load_checkpoint(path, device):
 
 
 def evaluate_model(model, loader, criterion, device):
+    # 在验证集或测试集上计算损失、预测结果和评价指标
     model.eval()
     total_loss = 0.0
     predictions = []
@@ -69,6 +71,7 @@ def evaluate_model(model, loader, criterion, device):
             targets.extend(labels.cpu().tolist())
 
     avg_loss = total_loss / len(loader.dataset)
+    # 使用 sklearn 统一计算分类评价指标
     metrics = {
         "Accuracy": accuracy_score(targets, predictions) * 100.0,
         "Precision": precision_score(targets, predictions, average="macro", zero_division=0),
@@ -80,6 +83,7 @@ def evaluate_model(model, loader, criterion, device):
 
 
 def save_training_history(history, output_dir):
+    # 保存每个 epoch 的训练/验证记录，便于后续画曲线和写实验报告
     history_path = os.path.join(output_dir, "training_history.csv")
     with open(history_path, "w", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)
@@ -91,6 +95,7 @@ def save_training_history(history, output_dir):
 
 
 def plot_curves(history, output_dir):
+    # 分别绘制训练损失、验证损失和验证准确率曲线
     train_loss_path = os.path.join(output_dir, "train_loss.png")
     val_loss_path = os.path.join(output_dir, "val_loss.png")
     val_acc_path = os.path.join(output_dir, "val_acc.png")
@@ -127,6 +132,7 @@ def plot_curves(history, output_dir):
 
 
 def plot_confusion_matrix(conf_mat, class_names, output_dir):
+    # 保存混淆矩阵热力图，便于观察易混淆类别
     output_path = os.path.join(output_dir, "confusion_matrix.png")
     plt.figure(figsize=(14, 12))
     plt.imshow(conf_mat, interpolation="nearest", cmap="Blues")
@@ -143,10 +149,12 @@ def plot_confusion_matrix(conf_mat, class_names, output_dir):
 
 
 def measure_parameters(model):
+    # 参数量用于衡量模型规模
     return sum(parameter.numel() for parameter in model.parameters())
 
 
 def estimate_flops(model, device):
+    # 使用 torch profiler 估计一次前向传播的 FLOPs
     model.eval()
     dummy_input = torch.randn(1, 3, 32, 32, device=device)
     activities = [ProfilerActivity.CPU]
@@ -161,6 +169,7 @@ def estimate_flops(model, device):
 
 
 def measure_inference_time(model, device, runs=100, warmup=10):
+    # 多次前向传播取平均，估计单张图片推理时间
     model.eval()
     dummy_input = torch.randn(1, 3, 32, 32, device=device)
 
@@ -181,10 +190,12 @@ def measure_inference_time(model, device, runs=100, warmup=10):
 
 
 def get_model_size_mb(checkpoint_path):
+    # 直接读取 .pth 文件大小作为模型存储开销
     return os.path.getsize(checkpoint_path) / (1024 * 1024)
 
 
 def save_results_table(results, output_dir):
+    # 将最终结果同时保存为 csv 和 txt，方便报告引用
     csv_path = os.path.join(output_dir, "results.csv")
     txt_path = os.path.join(output_dir, "results.txt")
     column_width = max(max(len(metric) for metric in results), len("Metric")) + 2
@@ -211,6 +222,7 @@ def print_results_table(results):
 
 
 def save_experiment_config(config, output_dir, filename="experiment_config.txt"):
+    # 保存本轮实验超参数与训练设置，便于复现实验
     output_path = os.path.join(output_dir, filename)
     with open(output_path, "w", encoding="utf-8") as txt_file:
         txt_file.write("Experiment Configuration\n")
