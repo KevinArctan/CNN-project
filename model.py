@@ -17,14 +17,11 @@ class ConvBlock(nn.Module):
             nn.BatchNorm2d(out_channels),
             nn.MaxPool2d(kernel_size=2),
         )
-
     def forward(self, x):
         return self.block(x)
 
-
 class Net(nn.Module):
     """改进版纯 CNN，用于 GTSRB 43 类交通标志分类。"""
-
     def __init__(self, num_classes=NUM_CLASSES):
         super().__init__()
         # 特征提取部分：通道数逐层增加，空间尺寸逐层减小
@@ -43,7 +40,6 @@ class Net(nn.Module):
             nn.Dropout(p=0.5),
             nn.Linear(256, num_classes),
         )
-
     def forward(self, x):
         x = self.features(x)
         x = self.pool(x)
