@@ -3,6 +3,7 @@ data/
 outputs/
 .idea/
 __pycache__/
+improved_outputs/
 *.pyc
 *.pth
 *.pt
